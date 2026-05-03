@@ -1,3 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Era da Augmentação — AOTY Manifesto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,900;1,900&family=Inter:wght@400&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     AOTY SPATIAL ENGINE — STRICT DNA
+     Black #000000 · White #FFFFFF · Red #FF0000
+     ============================================================ */
+
+  :root {
+    --red: #FF0000;
+    --black: #000000;
+    --white: #FFFFFF;
+    
+    --font-display: 'Inter Tight', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border-radius: 0 !important; /* Brutalismo: ZERO curvas */
+  }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    overflow: hidden;
+    cursor: crosshair;
+    width: 100vw;
+    height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* GRAIN OVERLAY & HUD */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; 
+    z-index: 9998;
+  }
+
+  .hud-topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--red);
+    z-index: 9999;
+  }
+
+  .hud-progress {
+    position: fixed;
+    bottom: 40px; left: 40px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: var(--red);
+    z-index: 9999;
+    text-transform: uppercase;
+  }
+
+  /* SPATIAL CANVAS MECHANICS */
+  #canvas {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 8vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 1.2s cubic-bezier(0.19, 1, 0.22, 1), 
+                opacity 1.2s cubic-bezier(0.19, 1, 0.22, 1),
+                filter 1.2s ease;
+    transform: translateX(10vw) scale(0.95);
+  }
+
+  .slide.active {
+    opacity: 1;
+    transform: translate(0) scale(1);
+    filter: grayscale(0) blur(0);
+    pointer-events: auto;
+    z-index: 10;
+  }
+
+  /* EXIT EFFECTS (AOTY Vestige System) */
+  .slide.past {
+    pointer-events: none;
+    z-index: 1;
+  }
+  
+  .slide.past[data-exit="left"] {
+    transform: translateX(-15vw) scale(0.8);
+    opacity: 0.05;
+    filter: grayscale(1) blur(4px);
+  }
+
+  .slide.past[data-exit="up"] {
+    transform: translateY(-15vh) scale(0.8);
+    opacity: 0.05;
+    filter: grayscale(1) blur(4px);
+  }
+
+  .slide.past[data-exit="zoom"] {
+    transform: scale(12);
+    opacity: 0;
+    filter: blur(10px);
+  }
+
+  /* WATERMARK (GHOST TEXT) */
+  .watermark {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(150px, 25vw, 400px);
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.04);
+    z-index: 0;
+    user-select: none;
+    letter-spacing: -0.05em;
+    white-space: nowrap;
+  }
+
+  /* DYNAMIC THEME ADJUSTMENTS */
+  .slide[style*="background-color: #FFFFFF"] .watermark { -webkit-text-stroke: 1px rgba(0, 0, 0, 0.04); }
+  .slide[style*="background-color: #FF0000"] .watermark { -webkit-text-stroke: 1px rgba(0, 0, 0, 0.08); }
+
+  .content-layer {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 2px; /* Grid gap AOTY */
+  }
+
+  /* SYSTEM OF STEPS */
+  .step {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+  }
+
+  .step.visible {
+    opacity: 1;
+    transform: translate(0);
+  }
+
+  /* FORÇAR OPACIDADE NO PASSADO PARA EVITAR SUMIÇO BRUSCO */
+  .slide.past .step {
+    opacity: 1 !important;
+  }
+
+  /* TYPOGRAPHY TOKENS */
+  .t-mono_label {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 40px;
+    color: var(--red);
+  }
+  .slide[style*="background-color: #FF0000"] .t-mono_label { color: #000000; }
+
+  .t-big_type {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(50px, 9vw, 130px);
+    line-height: 0.83;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .slide[style*="background-color: #FFFFFF"] .t-big_type { color: #000000; }
+  .slide[style*="background-color: #FF0000"] .t-big_type { color: #FFFFFF; }
+
+  .t-h1 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(36px, 6vw, 90px);
+    line-height: 0.88;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    color: var(--red);
+  }
+  .slide[style*="background-color: #FFFFFF"] .t-h1 { color: var(--red); }
+  .slide[style*="background-color: #FF0000"] .t-h1 { color: #000000; }
+
+  .t-metric {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(32px, 5vw, 64px);
+    line-height: 1;
+    text-transform: uppercase;
+    border-left: 3px solid var(--red);
+    padding-left: 16px;
+    margin-top: 24px;
+    color: var(--white);
+  }
+  .slide[style*="background-color: #FFFFFF"] .t-metric { color: var(--black); }
+  .slide[style*="background-color: #FF0000"] .t-metric { color: var(--white); border-color: var(--black); }
+
+  .t-body {
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.65;
+    max-width: 600px;
+    color: #888888;
+  }
+  .slide[style*="background-color: #FFFFFF"] .t-body { color: #555555; }
+  .slide[style*="background-color: #FF0000"] .t-body { color: rgba(255,255,255,0.8); }
+
+  .icon_giant {
+    margin-bottom: 32px;
+  }
+
+  .brutalist_shape {
+    margin-bottom: 32px;
+    width: 100%;
+    max-width: 600px;
+  }
+</style>
+</head>
+<body>
+
+  <div class="hud-topbar"></div>
+  <div class="hud-progress" id="counter">01 / 04</div>
+
+  <div id="canvas">
+    
+    <!-- SLIDE 01 -->
+    <div class="slide active" data-exit="left" style="background-color: #000000;">
+      <div class="watermark">SHOCK</div>
+      <div class="content-layer">
+        <div class="step t-mono_label">01 — REALITY CHECK</div>
+        <div class="step icon_giant">
+          <svg width='120' height='120' viewBox='0 0 80 80' fill='none' stroke='#FF0000' stroke-width='4'>
+            <circle cx='40' cy='40' r='30'/>
+            <line x1='40' y1='0' x2='40' y2='80'/>
+            <line x1='0' y1='40' x2='80' y2='40'/>
+          </svg>
+        </div>
+        <div class="step t-big_type">A IA NÃO VAI ROUBAR SEU EMPREGO.</div>
+        <div class="step t-h1">UM PROFISSIONAL USANDO IA VAI.</div>
+        <div class="step t-metric">0% DE ESPAÇO PARA MEDIOCRIDADE.</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 02 -->
+    <div class="slide" data-exit="up" style="background-color: #FFFFFF;">
+      <div class="watermark">PURGE</div>
+      <div class="content-layer">
+        <div class="step t-mono_label">02 — THE PURGE</div>
+        <div class="step icon_giant">
+          <svg width='120' height='120' viewBox='0 0 80 80' fill='none'>
+            <rect x='10' y='10' width='60' height='60' stroke='#000000' stroke-width='4'/>
+            <path d='M10 70 L70 10 M45 10 L70 10 L70 35' stroke='#FF0000' stroke-width='6'/>
+          </svg>
+        </div>
+        <div class="step t-big_type">MORRE A TAREFA.</div>
+        <div class="step t-h1">NÃO A PROFISSÃO.</div>
+        <div class="step t-body">Se o seu trabalho é ser um robô, você será substituído por um. O executor cede espaço para o diretor.</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 03 -->
+    <div class="slide" data-exit="left" style="background-color: #FF0000;">
+      <div class="watermark">OUTCOME</div>
+      <div class="content-layer">
+        <div class="step t-mono_label">03 — THE NEW METRIC</div>
+        <div class="step icon_giant">
+          <svg width='120' height='120' viewBox='0 0 80 80' fill='#000000'>
+            <rect x='10' y='50' width='15' height='30'/>
+            <rect x='35' y='30' width='15' height='50'/>
+            <rect x='60' y='10' width='15' height='70' fill='#FFFFFF'/>
+          </svg>
+        </div>
+        <div class="step t-big_type">HUMANOS GERAM OUTCOMES.</div>
+        <div class="step t-h1">MÁQUINAS GERAM OUTPUTS.</div>
+        <div class="step t-body">A IA barateou a execução, mas encareceu o pensamento crítico. Aumente a barreira.</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 04 -->
+    <div class="slide" data-exit="zoom" style="background-color: #000000;">
+      <div class="watermark">SYSTEM</div>
+      <div class="content-layer">
+        <div class="step t-mono_label">04 — THE ARCHITECT</div>
+        <div class="step icon_giant">
+          <svg width='120' height='120' viewBox='0 0 80 80' fill='none' stroke='#FFFFFF' stroke-width='4'>
+            <rect x='10' y='10' width='20' height='20'/>
+            <rect x='50' y='10' width='20' height='60'/>
+            <rect x='10' y='50' width='20' height='20'/>
+            <rect x='10' y='38' width='60' height='4' fill='#FF0000' stroke='none'/>
+          </svg>
+        </div>
+        <div class="step brutalist_shape">
+          <svg width='100%' height='4' viewBox='0 0 100 4' preserveAspectRatio='none'>
+            <rect width='100%' height='4' fill='#FF0000'/>
+          </svg>
+        </div>
+        <div class="step t-big_type">VOCÊ É O SISTEMA.</div>
+        <div class="step t-h1">NÃO A ENGRENAGEM.</div>
+        <div class="step t-body">Terceirize o esforço, nunca a estratégia. Use a máquina. Não seja usado por ela. Resultado é dado.</div>
+      </div>
+    </div>
+
+  </div>
+
 <script>
   const slides = document.querySelectorAll('.slide');
   const counter = document.getElementById('counter');
@@ -94,3 +425,5 @@
 
   init();
 </script>
+</body>
+</html>
