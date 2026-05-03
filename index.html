@@ -1,0 +1,96 @@
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const counter = document.getElementById('counter');
+  let currentSlide = 0;
+
+  function updateCounter() {
+    const total = slides.length.toString().padStart(2, '0');
+    const current = (currentSlide + 1).toString().padStart(2, '0');
+    counter.innerText = `${current} / ${total}`;
+  }
+
+  function init() {
+    const firstSlideSteps = slides[0].querySelectorAll('.step');
+    if (firstSlideSteps.length > 0) {
+      firstSlideSteps[0].classList.add('visible');
+    }
+    updateCounter();
+  }
+
+  function advance() {
+    const activeSlide = slides[currentSlide];
+    const hiddenSteps = activeSlide.querySelectorAll('.step:not(.visible)');
+
+    if (hiddenSteps.length > 0) {
+      // Revela o próximo step no slide atual
+      hiddenSteps[0].classList.add('visible');
+    } else {
+      // Avança para o próximo slide
+      if (currentSlide < slides.length - 1) {
+        activeSlide.classList.remove('active');
+        activeSlide.classList.add('past');
+        
+        currentSlide++;
+        
+        const nextSlide = slides[currentSlide];
+        nextSlide.classList.add('active');
+        
+        // Revela automaticamente o primeiro step do novo slide
+        const nextSteps = nextSlide.querySelectorAll('.step');
+        if (nextSteps.length > 0) {
+          setTimeout(() => {
+            nextSteps[0].classList.add('visible');
+          }, 400); 
+        }
+        
+        updateCounter();
+      }
+    }
+  }
+
+  function goBack() {
+    const activeSlide = slides[currentSlide];
+    const visibleSteps = activeSlide.querySelectorAll('.step.visible');
+
+    // Se há mais de um step visível no slide atual, esconde o último
+    if (visibleSteps.length > 1) {
+      visibleSteps[visibleSteps.length - 1].classList.remove('visible');
+    } 
+    // Se estamos no primeiro step e não é o primeiro slide, volta um slide inteiro
+    else if (currentSlide > 0) {
+      // Reseta os steps do slide atual para a próxima vez que ele for visitado
+      activeSlide.classList.remove('active');
+      activeSlide.querySelectorAll('.step').forEach(s => s.classList.remove('visible'));
+
+      currentSlide--;
+
+      const prevSlide = slides[currentSlide];
+      prevSlide.classList.remove('past');
+      prevSlide.classList.add('active');
+
+      // Garante que o slide anterior volte com todos os steps visíveis
+      prevSlide.querySelectorAll('.step').forEach(s => s.classList.add('visible'));
+
+      updateCounter();
+    }
+  }
+
+  // Controles de Teclado
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') advance();
+    if (e.key === 'ArrowLeft') goBack();
+  });
+
+  // Controles de Clique / Touch (Zonas da tela)
+  window.addEventListener('click', (e) => {
+    // Clique nos primeiros 30% da tela (esquerda) = Voltar
+    if (e.clientX < window.innerWidth * 0.3) {
+      goBack();
+    } else {
+      // Restante da tela = Avançar
+      advance();
+    }
+  });
+
+  init();
+</script>
